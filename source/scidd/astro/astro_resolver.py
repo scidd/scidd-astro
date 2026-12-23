@@ -234,10 +234,13 @@ class SciDDAstroResolver(scidd.core.Resolver):
 			pdb.set_trace()
 
 		query_parameters = { "filename" : filename }
-		if dataset:
-			query_parameters["dataset"] = dataset
+		# The API has no "release" parameter; it reads the release as part of "dataset", e.g. "galex.gr6".
 		if release:
-			query_parameters["release"] = release
+			if not dataset:
+				raise ValueError(f"A release ('{release}') can only be searched together with its dataset.")
+			query_parameters["dataset"] = f"{dataset}.{release}"
+		elif dataset:
+			query_parameters["dataset"] = dataset
 		if uniqueid:
 			query_parameters["uniqueid"] = uniqueid
 			logger.debug(f"uniqueid={uniqueid}")

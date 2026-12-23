@@ -46,12 +46,24 @@ expected_results_galex_scidd_to_url = [
 
 
 @pytest.mark.parametrize("sci_dd, url", expected_results_galex_scidd_to_url)
-def test_galex_resolve_filenames(temporary_cache, sci_dd, url):
+def test_galex_resolve_filenames(temporary_cache, sci_dd, url, monkeypatch):
 	'''
 	Test resolving GALEX SciDD filenames to URL.
 	'''
-	
-	assert SciDD(sci_dd).url == url
+	monkeypatch.setenv("SCIDD_USE_CACHE", "0") # a cached reply would hide what is sent
+
+	s = SciDD(sci_dd)
+	sent = []
+	get = s.resolver.get
+	def record_get(path, params):
+		sent.append(params)
+		return get(path, params=params)
+	monkeypatch.setattr(s.resolver, "get", record_get)
+
+	assert s.url == url
+	# the API refuses a parameter it does not read; the release goes inside "dataset"
+	release, filename = sci_dd.split("/")[-2:]
+	assert sent == [{"filename": filename, "dataset": f"galex.{release}"}]
 
 	# check resource exists	
 	r = requests.head(url)
