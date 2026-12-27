@@ -72,46 +72,7 @@ class TwoMASSResolver(DatasetResolverBase):
 	@property
 	def position(self) -> SkyCoord:
 		'''
-		Returns a representative sky position for this file; this value should not be used for science.
-
-		A file could contain data that points one or more (even hundreds of thousands) locations on the sky.
-		This method effectively returns the first location found, e.g. the sky location of the reference pixel
-		from the first image HDU, reading the first WCS from the file, reading known keywords, etc.
-		It is intended to be used as an identifier to place the file *somewhere* on the sky (e.g. for the purposes
-		of caching), but it is not intended to be exhaustive. Use traditional methods to get positions for analysis.
-		Whenever possible (but not guaranteed), the value returned is in J2000 IRCS.
+		Not available: a resolver describes no file, so it has no position.
 		'''
-
-		if self._position is None:
-			# note that the API automatically discards file compression extensions
-			parameters = {
-				"filename" : self.filename,
-				"dataset" : self.dataset
-			}
-
-			#records = scidd.API().get(path="/astro/data/filename-search", params=parameters)
-			record = scidd.API().newFilenameRequest(filename=self.filename,
-													uniqueid=self.uniqueIdentifierForFilename,
-													expect_one=True)
-
-			# Expect to get back all records that match this filename (there can be many).
-			# Find the matching one.
-			#uniqueid = self.uniqueIdentifierForFilename
-			#for rec in records:
-			if True:
-				sci_dd = record["scidd"]
-				if uniqueid in sci_dd:
-					logger.debug(record)
-					pos = record["position"] # array or two points
-					self._position = SkyCoord(ra=pos[0]*u.deg, dec=pos[1]*u.deg)
-
-					# while we're here...
-					if self._url is None:
-						self._url = record["url"]
-						self._uncompressed_file_size = record["file_size"]
-					#break
-
-			logger.debug(f"Could not find a position for '{self}'!")
-
-		return self.position
+		raise NotImplementedError("A resolver has no position; use the 'position' property of the file's identifier, e.g. SciDD(sci_dd).position.")
 
