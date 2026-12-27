@@ -177,7 +177,8 @@ class SciDDAstroResolver(scidd.core.Resolver):
 		#print(f"url={url}")
 
 		if verify_resource:
-			r = requests.head(url)
+			# follow redirects: archives redirect e.g. http to https for a file that exists
+			r = requests.head(url, allow_redirects=True)
 			if r.status_code != requests.codes.ok:
 				raise scidd.core.exc.ResourceUnavailableWhereResolverExpected("The resolver returned a URL, but the resource was not found at that location.")
 		return url

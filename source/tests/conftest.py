@@ -2,7 +2,7 @@
 import pytest
 import pathlib
 
-from scidd import SciDDCacheManager
+from scidd.core import SciDDCacheManager
 
 @pytest.fixture
 def temporary_cache():
