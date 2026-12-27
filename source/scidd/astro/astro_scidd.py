@@ -199,14 +199,14 @@ class SciDDAstroFile(SciDDAstro, SciDDFileResource):
 
 		if self._uniqueid_checked is False:
 		#if self._filename_unique_identifier is None:
-			match = re.search("^.+;([^#]+)", str(self))
+			self._filename_unique_identifier = None
+			# the fragment names data within the file, so a ";" there is no parameter
+			match = re.search("^.+;([^#]+)", str(self).split("#")[0])
 			if match:
 				extended_file_descriptor = match.group(1)
 				d = dict([x.split("=") for x in extended_file_descriptor.split("?")])
 				if "uniqueid" in d:
 					self._filename_unique_identifier = d["uniqueid"]
-			else:
-				self._filename_unique_identifier = None
 
 			self._uniqueid_checked = True
 
