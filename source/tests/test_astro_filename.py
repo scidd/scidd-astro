@@ -3,7 +3,7 @@ import json
 import pytest
 import requests
 
-from scidd.core import LocalAPICache
+from scidd.core import API, LocalAPICache, SciDD
 from scidd.core.exc import TrillianAPIException
 from scidd.astro import SciDDAstroFile, SciDDAstroResolver
 from scidd.astro.dataset.twomass import TwoMASSResolver
@@ -54,3 +54,15 @@ def test_cached_answer_looked_up_without_the_release_is_not_returned(monkeypatch
 def test_twomass_resolver_position_names_the_problem():
 	with pytest.raises(NotImplementedError, match="identifier"):
 		TwoMASSResolver().position
+
+def test_unknown_position_is_none(monkeypatch):
+	calls = []
+	def get(self, path, params):
+		calls.append(params)
+		return [dict(RECORD, position=None)]
+	monkeypatch.setattr(API, "get", get)
+	s = SciDD(RECORD["scidd"])
+
+	assert (s.position, s.position) == (None, None)
+	assert len(calls) == 1
+	assert s.url == RECORD["url"] # the rest of the record is still used

@@ -145,6 +145,7 @@ class SciDDAstroFile(SciDDAstro, SciDDFileResource):
 		SciDDAstro.__init__(self, sci_dd=sci_dd, resolver=resolver)
 		SciDDFileResource.__init__(self)
 		self._position = None
+		self._position_checked = False
 		self._uniqueid_checked = False
 
 	# @property
@@ -306,7 +307,7 @@ class SciDDAstroFile(SciDDAstro, SciDDFileResource):
 				# TODO: create API call to list currently implemented datasets
 
 	@property
-	def position(self) -> SkyCoord:
+	def position(self) -> Union[SkyCoord, None]:
 		'''
 		Returns a representative sky position for this file; this value should not be used for science.
 
@@ -316,8 +317,9 @@ class SciDDAstroFile(SciDDAstro, SciDDFileResource):
 		It is intended to be used as an identifier to place the file *somewhere* on the sky (e.g. for the purposes
 		of caching), but it is not intended to be exhaustive. Use traditional methods to get positions for analysis.
 		Whenever possible (but not guaranteed), the value returned is in J2000 IRCS.
+		Returns ``None`` if no position is known for the file (SciDD 1.0 §7.3).
 		'''
-		if self._position is None:
+		if not self._position_checked:
 			# note that the API automatically discards file compression extensions
 			parameters = {
 				"filename" : self.filename,
@@ -343,18 +345,15 @@ class SciDDAstroFile(SciDDAstro, SciDDFileResource):
 				raise Exception(f"Expected to find a single matching record; {len(records)} found.")
 
 			pos = records[0]["position"] # array of two points
-			# The API will return null if a position could not be determined.
-			# In that case, return a position of [0,0].
-			# This may mask a bigger problem, but the place
-			# to catch that is probably elsewhere.
+			# The API will return null if a position could not be determined;
+			# no position is made up in its place.
 			#
 			# This is an example of a file that returns NULL for the representative position:
 			# AIS_316_0001_sg65-nd-intbgsub.fits.gz
 			#
-			if pos is None:
-				pos = [0,0]
-
-			self._position = SkyCoord(ra=pos[0]*u.deg, dec=pos[1]*u.deg)
+			if pos is not None:
+				self._position = SkyCoord(ra=pos[0]*u.deg, dec=pos[1]*u.deg)
+			self._position_checked = True
 
 			# while we have the info...
 			if self._url is None:
