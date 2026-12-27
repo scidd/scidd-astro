@@ -288,12 +288,13 @@ class SciDDAstroFile(SciDDAstro, SciDDFileResource):
 		logger.debug(f"list_of_results={list_of_results}")
 
 		if allow_multiple_results:
+			identifiers = list()
 			for record in list_of_results:
-				s = SciDD(rec["scidd"])
-				s.url = rec["url"] # since we have it here anyway
-				s._uncompressed_file_size = rec["file_size"]
-				s._datasetRelease = ".".join([rec["dataset"], rec["release"]]) # note there isn't a public interface for this
-			return [SciDD(rec["scidd"]) for rec in list_of_results]
+				s = SciDD(record["scidd"])
+				s._url = record["url"] # since we have it here anyway
+				s._uncompressed_file_size = record["file_size"]
+				identifiers.append(s)
+			return identifiers
 		else:
 			if len(list_of_results) == 1:
 				return SciDD(list_of_results[0]["scidd"])
