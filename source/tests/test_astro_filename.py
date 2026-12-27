@@ -4,7 +4,7 @@ import pytest
 import requests
 
 from scidd.core import API, LocalAPICache, SciDD
-from scidd.core.exc import TrillianAPIException
+from scidd.core.exc import ErrorInAccessingAPI, TrillianAPIException
 from scidd.astro import SciDDAstroFile, SciDDAstroResolver
 from scidd.astro.dataset.twomass import TwoMASSResolver
 
@@ -66,3 +66,11 @@ def test_unknown_position_is_none(monkeypatch):
 	assert (s.position, s.position) == (None, None)
 	assert len(calls) == 1
 	assert s.url == RECORD["url"] # the rest of the record is still used
+
+def test_server_error_names_the_status(monkeypatch):
+	reply = requests.Response()
+	reply.status_code, reply._content = 500, b"<html>Internal Server Error</html>"
+	monkeypatch.setattr(requests.Session, "get", lambda self, url, params: reply)
+
+	with pytest.raises(ErrorInAccessingAPI, match="(?s)HTTP 500.*Internal Server Error"):
+		SciDDAstroResolver.defaultResolver().get("/astro/data/filename-search")
