@@ -74,3 +74,7 @@ def test_server_error_names_the_status(monkeypatch):
 
 	with pytest.raises(ErrorInAccessingAPI, match="(?s)HTTP 500.*Internal Server Error"):
 		SciDDAstroResolver.defaultResolver().get("/astro/data/filename-search")
+
+@pytest.mark.parametrize("suffix", [".gz", ".bz2", ".zip"])
+def test_filename_has_no_compression_suffix(suffix):
+	assert SciDD(RECORD["scidd"] + suffix).filename == FILENAME

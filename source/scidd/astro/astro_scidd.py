@@ -20,7 +20,7 @@ from . import SciDDAstroResolver
 
 logger = logging.getLogger("scidd.astro")
 
-compression_extensions = [".zip", ".tgz", ".gz", "bz2"]
+compression_extensions = [".zip", ".tgz", ".gz", ".bz2"]
 
 class SciDDAstro(SciDD):
 	'''
