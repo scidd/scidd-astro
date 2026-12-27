@@ -1,8 +1,10 @@
 import json
 
 import pytest
+import requests
 
 from scidd.core import LocalAPICache
+from scidd.core.exc import TrillianAPIException
 from scidd.astro import SciDDAstroFile, SciDDAstroResolver
 from scidd.astro.dataset.twomass import TwoMASSResolver
 
@@ -21,6 +23,21 @@ def test_from_filename_multiple_results(monkeypatch):
 	[s] = SciDDAstroFile.fromFilename(FILENAME, allow_multiple_results=True)
 
 	assert (str(s), s.url, s.uncompressedSize) == (RECORD["scidd"], RECORD["url"], RECORD["file_size"])
+
+def test_from_filename_cut_list_raises_and_is_not_cached(monkeypatch, tmp_path):
+	monkeypatch.delenv("SCIDD_USE_CACHE", raising=False)
+	cache = LocalAPICache(path=tmp_path)
+	monkeypatch.setattr(LocalAPICache, "_default_instance", cache)
+	# a list cached by scidd-astro 1.0, which did not notice the cut
+	cache["astro/filename:hi055"] = json.dumps([RECORD])
+	reply = requests.Response()
+	reply.status_code, reply._content = 200, json.dumps([RECORD]).encode()
+	reply.headers["X-Trillian-More-Results"] = "true"
+	monkeypatch.setattr(requests.Session, "get", lambda self, url, params: reply)
+
+	for _ in range(2): # the second call must not be answered from the cache
+		with pytest.raises(TrillianAPIException, match="only part"):
+			SciDDAstroFile.fromFilename("hi055", allow_multiple_results=True)
 
 def test_cached_answer_looked_up_without_the_release_is_not_returned(monkeypatch, tmp_path):
 	monkeypatch.delenv("SCIDD_USE_CACHE", raising=False)

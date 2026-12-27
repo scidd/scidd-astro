@@ -255,7 +255,8 @@ class SciDDAstroFile(SciDDAstro, SciDDFileResource):
 		:param domain: the top level domain of the resource, e.g. `astro`
 		:param allow_multiple_results: when True will raise an exception if the filename is not unique; if False will always return an array of matching SciDDs.
 		'''
-		CACHE_KEY = f"astro/filename:{filename}"
+		# Answers cached under "astro/filename:..." may be cut lists, so they are never read.
+		CACHE_KEY = f"astro/filename.2:{filename}"
 
 		try:
 			use_cache = os.environ["SCIDD_USE_CACHE"].lower() not in ["0", "false", "f"]

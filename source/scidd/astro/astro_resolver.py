@@ -129,6 +129,10 @@ class SciDDAstroResolver(scidd.core.Resolver):
 			else:
 				raise Exception(f"Unhandled HTTP error status code: {status_code}")
 
+			# The API cuts a long list and says so only in this header; a cut list is not the answer.
+			if response.headers.get("X-Trillian-More-Results") == "true":
+				raise scidd.core.exc.TrillianAPIException(f"The API returned only part of the matching records, so no complete answer can be given; use a more complete filename. URL: {response.url}")
+
 			return response.json()
 
 	def urlForSciDD(self, sci_dd:scidd.core.SciDD, verify_resource=False) -> str:
