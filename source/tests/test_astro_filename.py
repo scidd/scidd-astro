@@ -1,5 +1,8 @@
+import json
+
 import pytest
 
+from scidd.core import LocalAPICache
 from scidd.astro import SciDDAstroFile, SciDDAstroResolver
 from scidd.astro.dataset.twomass import TwoMASSResolver
 
@@ -18,6 +21,18 @@ def test_from_filename_multiple_results(monkeypatch):
 	[s] = SciDDAstroFile.fromFilename(FILENAME, allow_multiple_results=True)
 
 	assert (str(s), s.url, s.uncompressedSize) == (RECORD["scidd"], RECORD["url"], RECORD["file_size"])
+
+def test_cached_answer_looked_up_without_the_release_is_not_returned(monkeypatch, tmp_path):
+	monkeypatch.delenv("SCIDD_USE_CACHE", raising=False)
+	cache = LocalAPICache(path=tmp_path)
+	monkeypatch.setattr(LocalAPICache, "_default_instance", cache)
+	# the key and an answer of scidd-astro 1.0, which did not send the release
+	cache[f"astro:file/galex/gr6/{FILENAME}"] = json.dumps([dict(RECORD, dataset="galex.gr7")])
+
+	resolver = SciDDAstroResolver()
+	monkeypatch.setattr(resolver, "get", lambda path, params: [RECORD])
+
+	assert resolver.genericFilenameResolver(dataset="galex", release="gr6", filename=FILENAME) == [RECORD]
 
 def test_twomass_resolver_position_names_the_problem():
 	with pytest.raises(NotImplementedError, match="identifier"):

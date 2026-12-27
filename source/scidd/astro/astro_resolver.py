@@ -218,10 +218,11 @@ class SciDDAstroResolver(scidd.core.Resolver):
 		:param filename: the file name
 		:param uniqueid: if filenames are not unique in the dataset, this is an identifier that disambiguates the records for the filename
 		'''
+		# Answers cached under "astro:file/..." may have been looked up without the release, so they are never read.
 		if uniqueid:
-			CACHE_KEY = "/".join(["astro:file", str(dataset), str(release), str(filename), str(uniqueid)])
+			CACHE_KEY = "/".join(["astro:file.2", str(dataset), str(release), str(filename), str(uniqueid)])
 		else:
-			CACHE_KEY = "/".join(["astro:file", str(dataset), str(release), str(filename)])
+			CACHE_KEY = "/".join(["astro:file.2", str(dataset), str(release), str(filename)])
 
 		if self.useCache:
 			try:
